@@ -23,6 +23,8 @@ if __name__ == '__main__':
         t = time.time(); S.set_frame(f/FPS); sc.cycles.seed = f*7+1 if a['seed'] else 1; tmp = o+'tmp_'+n
         if m == 'comp':
             g = o+f'g_{f:04d}.npy'; b = np.load(g).astype('f') if os.path.exists(g) else P.load(o+f'b_{f:04d}.exr')
-            P.save_png(P.combine(b, P.load(o+f'v_{f:04d}.exr'), P.dust(sc, mt, f/FPS, w, h)), tmp, sc)
+            if b.shape[:2] != (h, w): import cv2; b = np.maximum(cv2.resize(b, (w, h), interpolation=cv2.INTER_CUBIC), 0); b = np.maximum(b+.45*(b-cv2.GaussianBlur(b, (0, 0), 1.2)), b*.6)   # 확대 후 살짝 또렷하게
+            q = o+f'v_{f:04d}.npy'; vv = np.load(q).astype('f') if os.path.exists(q) else P.load(o+f'v_{f:04d}.exr')
+            P.save_png(P.combine(b, vv, P.dust(sc, mt, f/FPS, w, h)), tmp, sc)
         else: sc.render.filepath = tmp; bpy.ops.render.render(write_still=True)
         os.replace(tmp, o+n); print(f'[{m}] {f} {time.time()-t:.1f}s', flush=True)
